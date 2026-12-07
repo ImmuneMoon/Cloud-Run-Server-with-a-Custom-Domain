@@ -258,7 +258,11 @@ firebase apphosting:secrets:grantaccess ACCESS_KEY --backend <backend-id>
 If you use `firebase apphosting:secrets:set` instead, it asks some follow-up questions:
 - whether the secret is for production or local testing: choose **production**;
 - whether to grant the backend access: **Yes**;
-- whether to add it to `apphosting.yaml`: answer **No** unless you're in your website's project folder, because it writes the file into whatever folder you're in.
+- whether to add it to `apphosting.yaml`: usually **No**, because it edits the file in whatever folder you're in. Answer **Yes** only when you're setting up a fresh project from its own folder, and your repository doesn't name the secret yet.
+
+To check a value was saved without showing it, run `firebase apphosting:secrets:describe ACCESS_KEY --project <project-id>`. It lists the secret's versions; the newest should be **ENABLED**.
+
+**In Windows PowerShell, paste the value with a right-click.** The value prompt hides what you type, and **Ctrl+V** often pastes nothing there. The command then fails with HTTP 400, "Secret Payload cannot be empty". Right-click once to paste, then press **Enter**. The empty try still creates the secret, so run the command again and accept adding a new version.
 
 **If the key ever shows up somewhere public,** make a new one and stop the old one working:
 1. Make a new key file as in step 2, add it as a new version, and delete the file:

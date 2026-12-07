@@ -264,6 +264,8 @@ To check a value was saved without showing it, run `firebase apphosting:secrets:
 
 **In Windows PowerShell, paste the value with a right-click.** The value prompt hides what you type, and **Ctrl+V** often pastes nothing there. The command then fails with HTTP 400, "Secret Payload cannot be empty". Right-click once to paste, then press **Enter**. The empty try still creates the secret, so run the command again and accept adding a new version.
 
+**After a failed first try, check the backend can read the secret.** The empty try stops before granting access, and the second run only adds a version. The next build then fails with code 9, "Error resolving secret version". Check with `gcloud secrets get-iam-policy ACCESS_KEY --project <project-id>`: the list should include the App Hosting service accounts (their addresses include `firebase-app-hosting` or `firebaseapphosting`). If they're missing, run `firebase apphosting:secrets:grantaccess ACCESS_KEY --backend <backend-id>`, then roll out again.
+
 **If the key ever shows up somewhere public,** make a new one and stop the old one working:
 1. Make a new key file as in step 2, add it as a new version, and delete the file:
    ```powershell
@@ -294,6 +296,7 @@ To check a value was saved without showing it, run `firebase apphosting:secrets:
    Use a new tag, such as `v2`, each time you build a change.
    - **Went well:** the build log ends with `DONE`, and a table row whose STATUS is `SUCCESS`.
    - **A `DEPRECATED: The legacy builder is deprecated` warning** comes from Cloud Build's Docker builder, and is safe to ignore.
+   - **Later builds are faster,** because unchanged parts are reused: you'll see `Layer already exists`. One rebuild took 13 seconds.
    - **The window:** keep it open until it's back at the prompt. A build takes a minute or more, and closing the window stops it. If you open a new window, `cd` into the server's folder again first.
 3. **Deploy it:**
    ```powershell

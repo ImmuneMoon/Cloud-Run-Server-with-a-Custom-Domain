@@ -292,6 +292,9 @@ To check a value was saved without showing it, run `firebase apphosting:secrets:
      --tag=<region>-docker.pkg.dev/<project-id>/servers/live-server:v1
    ```
    Use a new tag, such as `v2`, each time you build a change.
+   - **Went well:** the build log ends with `DONE`, and a table row whose STATUS is `SUCCESS`.
+   - **A `DEPRECATED: The legacy builder is deprecated` warning** comes from Cloud Build's Docker builder, and is safe to ignore.
+   - **The window:** keep it open until it's back at the prompt. A build takes a minute or more, and closing the window stops it. If you open a new window, `cd` into the server's folder again first.
 3. **Deploy it:**
    ```powershell
    gcloud run deploy live-server `
@@ -312,7 +315,9 @@ To check a value was saved without showing it, run `firebase apphosting:secrets:
    | `--session-affinity` | Tries to send a reconnecting app back to the same server instance. |
    | `--allow-unauthenticated` | Lets anyone connect. Your access key decides who gets further. |
 
-   When it finishes, it prints the service's address, ending in `.run.app`.
+   - **Went well:** it prints `OK Deploying...`, `OK Creating Revision...` and `OK Routing traffic...`, each ending in `Done`, then the service's address, ending in `.run.app`.
+   - **`PERMISSION_DENIED`:** you're signed in as an account that can't deploy. Sign in as the project's Owner (`gcloud auth login`).
+   - **The window:** keep it open until it's back at the prompt; closing it can stop the deploy.
 4. **Test it:**
    ```powershell
    curl.exe https://<service-address>.run.app/
@@ -320,7 +325,10 @@ To check a value was saved without showing it, run `firebase apphosting:secrets:
    node client.js wss://<service-address>.run.app
    Remove-Item Env:ACCESS_KEY
    ```
-   The first line should print `ok`, and the client should print **Server said: welcome**. The second line copies the key into this window without showing it.
+   The second line copies the key into this window without showing it.
+   - **Went well:** the first line prints `ok`, and the client prints **Server said: welcome**.
+   - **`Reauthentication failed. cannot prompt during non-interactive execution`:** run `gcloud auth login` in a normal window, then try again.
+   - **The window:** after the last line, it's safe to close. But if the test stopped before `Remove-Item` ran, the key is still in this window, so **close it** straight away.
 
 **Apps must reconnect.** Every connection ends at the 60-minute timeout, and also when Cloud Run replaces an instance, such as after a new deploy. Have your app open a new connection when the old one closes.
 

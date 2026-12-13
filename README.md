@@ -27,6 +27,7 @@ This guide works alongside these:
 * [Connecting a Custom Domain to Firebase App Hosting](https://github.com/ImmuneMoon/Connecting-a-Custom-Domain-to-Firebase-App-Hosting) - Moving your domain's DNS to Cloudflare, and putting a Firebase website on it.
 * [Private Cloud Storage for Firebase App Hosting](https://github.com/ImmuneMoon/Private-Cloud-Storage-for-Firebase-App-Hosting) - Another Google Cloud service in the same project, with service accounts and permissions.
 * [Building Firebase Apps in Google Antigravity IDE](https://github.com/ImmuneMoon/Building-Firebase-Apps-in-Google-Antigravity-IDE) - Installing Node.js and the Firebase CLI.
+* [A Paid TURN Relay with Cloudflare Realtime](https://github.com/ImmuneMoon/TURN-Relay-with-Cloudflare-Realtime) - A relay for when networks block direct WebRTC connections, with a signalling server like the one here.
 * [CLI Cheat Sheet](https://github.com/ImmuneMoon/CLI-Cheat-Sheet) - Everyday terminal commands.
 
 ---

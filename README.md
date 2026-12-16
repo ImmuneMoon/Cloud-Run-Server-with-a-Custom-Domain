@@ -256,16 +256,27 @@ The access key goes in **Secret Manager**, and the server reads it when it start
 firebase apphosting:secrets:grantaccess ACCESS_KEY --backend <backend-id>
 ```
 
-If you use `firebase apphosting:secrets:set` instead, it asks some follow-up questions:
-- whether the secret is for production or local testing: choose **production**;
-- whether to grant the backend access: **Yes**;
-- whether to add it to `apphosting.yaml`: usually **No**, because it edits the file in whatever folder you're in. Answer **Yes** only when you're setting up a fresh project from its own folder, and your repository doesn't name the secret yet.
+If you use `firebase apphosting:secrets:set` instead, it asks for the value, then, when it creates the secret, three questions, in this order (Firebase CLI 15.29):
+
+1. **"Is this secret for production or only local testing?"**
+   - **Production** (the default): for your live site. It goes on to the next two questions.
+   - **Local testing only:** for running the site on your own PC with the emulators. It asks instead for the email addresses of the people who may read the secret, and offers to add it to `apphosting.emulator.yaml`. Your live site can't read it. Chose it by mistake? Run `firebase apphosting:secrets:grantaccess ACCESS_KEY --backend <backend-id>`.
+2. **"To use this secret, your backend's service account must be granted access. Would you like to grant access now?"**
+   - **Yes:** your site can read the secret. With one backend, it doesn't ask which: it grants that one.
+   - **No:** your site can't read it until you run `grantaccess` as above. A build that uses it fails until then.
+   - **With several backends,** it asks instead whether to grant access to all of them, or which of their service accounts to choose (**Space** to tick, **Enter** to confirm).
+3. **"Would you like to add this secret to apphosting.yaml?"**
+   - **Yes:** your site uses the secret from its next deploy. It edits the `apphosting.yaml` of the project in the folder you're in. If there's none, it asks where to keep one, then which environment variable name to use.
+   - **No:** your repository already names the secret, or a later commit will add it on purpose. Until then the secret is saved, but unused.
+   - **It skips this question** if that `apphosting.yaml` already names the secret.
+
+Then it prints how to give more people or backends access later, with `firebase apphosting:secrets:grantaccess ACCESS_KEY`. Its hint says `--email`, but the command's own option is `--emails` **(unsure whether both work)**; `--backend <backend-id>` is the same in both.
 
 To check a value was saved without showing it, run `firebase apphosting:secrets:describe ACCESS_KEY --project <project-id>`. It lists the secret's versions; the newest should be **ENABLED**.
 
 **In Windows PowerShell, paste the value with a right-click.** The value prompt hides what you type, and **Ctrl+V** often pastes nothing there. The command then fails with HTTP 400, "Secret Payload cannot be empty". Right-click once to paste, then press **Enter**. The empty try still creates the secret, so run the command again and accept adding a new version.
 
-**Check the backend can read the secret, after every `secrets:set`.** After a failed first try, the empty try stops before granting access, and the second run only adds a version. It can also happen with no failure at all: one `secrets:set` created the secret but skipped all its usual questions, and so never granted access. The cause isn't known **(unsure)**, so check after every `secrets:set`. The next build then fails with code 9, "Error resolving secret version". Check with `gcloud secrets get-iam-policy ACCESS_KEY --project <project-id>`: the list should include the App Hosting service accounts (their addresses include `firebase-app-hosting` or `firebaseapphosting`). If they're missing, run `firebase apphosting:secrets:grantaccess ACCESS_KEY --backend <backend-id>`, then roll out again.
+**Check the backend can read the secret, after every `secrets:set`.** After a failed first try, the empty try stops before granting access, and the second run only adds a version. **The command asks its questions only when it creates the secret.** If the secret already exists, from an earlier try or made some other way, it only adds the new value, and grants nothing. That's the likely reason one `secrets:set` once skipped every question with no failure at all **(unsure)**, so check after every `secrets:set`. The next build then fails with code 9, "Error resolving secret version". Check with `gcloud secrets get-iam-policy ACCESS_KEY --project <project-id>`: the list should include the App Hosting service accounts (their addresses include `firebase-app-hosting` or `firebaseapphosting`). If they're missing, run `firebase apphosting:secrets:grantaccess ACCESS_KEY --backend <backend-id>`, then roll out again.
 
 **If the key ever shows up somewhere public,** make a new one and stop the old one working:
 1. Make a new key file as in step 2, add it as a new version, and delete the file:
